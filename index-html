@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ذکر کاؤنٹنگ ایپلیکیشن</title>
+<style>
+:root{--bg:#f1f5f9;--tx:#0f172a;--card:#fff;--bd:#e2e8f0;--g:#065f46;--g2:#059669;--am:#fbbf24;--mu:#64748b}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--tx:#e5e7eb;--card:#162033;--bd:#2a3a55;--mu:#94a3b8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,'Segoe UI','Noto Nastaliq Urdu','Noto Sans Arabic',Tahoma,sans-serif;padding-bottom:60px;-webkit-tap-highlight-color:transparent;user-select:none;padding-top:env(safe-area-inset-top,0px)}
+input{user-select:text}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:12px;padding:9px 12px;touch-action:manipulation;background:var(--bd);color:var(--tx);font-size:12px}
+button:active{transform:scale(.96)}
+.hd{background:linear-gradient(135deg,#022c22,#064e3b);color:#fff;padding:14px}
+.w{max-width:960px;margin:0 auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sb{justify-content:space-between}
+.num{direction:ltr;display:inline-block;font-variant-numeric:tabular-nums}
+.big{font-size:26px;font-weight:900}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px;margin:12px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.p{background:var(--g2);color:#fff}.am{background:var(--am);color:#052e16}.dk{background:#0f172a;color:#fff}.rd{background:#e11d48;color:#fff}
+.glass{background:rgba(255,255,255,.12);border-radius:14px;padding:10px;margin-top:10px}
+input,select{width:100%;padding:10px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:700}
+.ac{border:2px solid var(--c);border-radius:20px;overflow:hidden;background:var(--card)}
+.ach{background:var(--c);color:#fff;padding:8px 12px;font-weight:900;font-size:13px}
+.acb{padding:12px;display:grid;gap:10px}
+.bar{height:10px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
+.pill{border:2px solid var(--c);background:var(--card);color:var(--tx)}.pill.on{background:var(--c);color:#fff}
+.sub{font-size:11px;color:var(--mu);font-weight:700}
+.tab{flex:1;background:rgba(255,255,255,.15);color:#fff}.tab.on{background:#fff;color:#064e3b}
+#modal{position:fixed;inset:0;background:rgba(2,6,23,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+#modal .bx{background:var(--card);border-radius:22px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
+.mh{background:#064e3b;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0}
+.mb{padding:14px;display:grid;gap:10px}
+.tx{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-top:8px}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99;display:none;padding:10px 16px;border-radius:14px;font-weight:800;font-size:13px;max-width:92vw;color:#fff;background:#064e3b}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="hd"><div class="w">
+  <div class="row sb">
+    <div><b style="font-size:18px">📿 <span id="ttl"></span></b></div>
+    <div class="row">
+      <button id="lockBtn" onclick="lockClick()"></button>
+      <button id="vibBtn" onclick="toggleVib()"></button><button id="sndBtn" onclick="state.sound=!state.sound;save();renderHeader()"></button>
+      <button onclick="setLang('ur')" id="lu">اردو</button><button onclick="setLang('en')" id="le">English</button>
+    </div>
+  </div>
+  <div class="glass row sb">
+    <div><div class="sub" style="color:#fcd34d" id="wl"></div><div id="wallet" class="big"></div></div>
+    <div><div class="sub" style="color:#6ee7b7" id="dl"></div><div id="dist" style="font-weight:900;color:#fcd34d"></div></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="tab" id="t_a" onclick="tab('accounts')">🗂️ کھاتے / Accounts</button>
+    <button class="tab" id="t_t" onclick="tab('timeline')">📜 ٹائم لائن / Timeline</button>
+    <button class="am" onclick="openCreate()">📿 + نیا کھاتہ / Create</button>
+  </div>
+</div></div>
+
+<div class="w" style="padding:0 12px">
+  <div class="box" style="border:2px solid #6ee7b7">
+    <div class="row sb"><b id="ch"></b><span class="sub">33: <span class="num" id="cyc"></span></span></div>
+    <div class="dk" style="border-radius:16px;padding:12px;margin:10px 0" class="row sb">
+      <div class="row sb"><div id="live" class="big"></div>
+        <div class="row"><button onclick="adj(-1)">کم کریں / -1</button><button class="rd" onclick="askReset()">صفر / Reset</button></div></div>
+    </div>
+    <div class="row" style="flex-wrap:nowrap">
+      <button class="p" style="flex:2;padding:18px;font-size:16px" onclick="adj(1)">گنتی / +1 Count</button>
+      <button style="flex:1;padding:18px" onclick="adj(10)">+10</button>
+      <button style="flex:1;padding:18px" onclick="adj(100)">+100</button><button class="dk" style="flex:1;padding:18px" onclick="openBig()">⛶</button>
+    </div>
+    <div style="margin-top:10px"><select id="sel" onchange="state.sel=this.value;save();renderCounter()"></select></div>
+    <div class="row" id="pills" style="margin:8px 0"></div>
+    <div class="sub" id="after"></div>
+    <button class="p" style="width:100%;padding:13px;margin-top:8px;font-size:14px" onclick="sendLive()">🚀 منتخب کھاتے میں بھیجیں / Send to Account</button>
+  </div>
+
+  <div class="box" id="stats"></div>
+  <div id="v_a">
+    <div class="box row sb">
+      <b id="ah"></b>
+      <div class="row">
+        <button class="p" onclick="openWA()">📲 واٹس ایپ / WhatsApp</button>
+        <button class="dk" onclick="backup()">💾 بیک اپ / Backup</button>
+        <button onclick="restoreClick()">📂 لوڈ / Restore</button>
+        <input type="file" id="rf" accept=".json" style="display:none" onchange="restoreFile(event)">
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="v_t" style="display:none">
+    <div class="box">
+      <div class="row sb"><b id="th"></b><span id="tc" class="sub"></span></div>
+      <div class="grid" style="margin-top:8px">
+        <select id="fa" onchange="renderTimeline()"></select>
+        <input type="date" id="fd" onchange="renderTimeline()">
+        <button onclick="$('fd').value='';$('fa').value='ALL';renderTimeline()">🔄 سب دکھائیں / Show All</button>
+      </div>
+    </div>
+    <div id="tl"></div>
+  </div>
+</div>
+<div id="modal" onclick="if(event.target===this)closeM()"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const CAP=1000000000, KEY='zikr_app_v6', OLD=['zikr_counting_app_100cr_v5','zikr_counting_app_100cr_v4'];
+const MAXLOG=3000;
+const COLORS=[['emerald','سبز','Green','#059669'],['blue','نیلا','Blue','#2563eb'],['amber','سنہری','Gold','#d97706'],['rose','سرخ','Rose','#e11d48'],['purple','جامنی','Purple','#7c3aed'],['teal','فیروزی','Teal','#0d9488'],['indigo','گہرا نیلا','Indigo','#4f46e5']];
+const PRESETS=[
+['درود شریف','Darood Shareef',1000,'emerald'],['سورہ فاتحہ','Surah Fatiha',100,'blue'],['آیت الکرسی','Ayat-ul-Kursi',313,'amber'],
+['سورہ اخلاص','Surah Ikhlas',1000,'rose'],['سورہ یاسین','Surah Yaseen',41,'purple'],['استغفار','Istighfar',1000,'teal'],
+['کلمہ طیبہ','Kalima Tayyiba',125000,'indigo'],['تسبیحِ فاطمہ','Tasbih-e-Fatima',100,'emerald']];
+const UD=['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'],HD=['०','१','२','३','४','५','६','७','८','९'];
+const DAYS_UR=['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'],DAYS_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function defState(){return{lang:'ur',tab:'accounts',live:0,daily:{},goal:100,sound:true,sel:'acc_1',locked:false,pin:'',vibe:true,
+ accounts:[['درود شریف','Darood Shareef',1000,'emerald'],['سورہ فاتحہ','Surah Fatiha',100,'blue'],['آیت الکرسی','Ayat-ul-Kursi',313,'amber'],['سورہ اخلاص','Surah Ikhlas',1000,'rose'],['سورہ یاسین','Surah Yaseen',41,'purple']]
+  .map((a,i)=>({id:'acc_'+(i+1),ur:a[0],en:a[1],balance:0,target:a[2],color:a[3]})),timeline:[]}}
+let state=defState(),curModal=null,histAcc=null,histMode='send',renameId=null,delId=null,tgtId=null,newColor='teal',tT=null;
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const en=()=>state.lang==='en';
+const fmt=n=>Number(n||0).toLocaleString('en-IN');
+const ud=n=>fmt(n).replace(/\d/g,d=>UD[d]);
+const dual=(n,sz)=>en()?`<span class="num" style="font-size:${sz}">${fmt(n)}</span> <span class="sub">(${ud(n)})</span>`:`<span style="font-size:${sz}">${ud(n)}</span> <span class="num sub">(${fmt(n)})</span>`;
+const nm=a=>esc(en()?a.en:a.ur), nm2=a=>esc(en()?a.ur:a.en);
+const b=(u,e)=>u+' / '+e;
+const t=(u,e)=>en()?e:u;
+function parseNum(s){let x=String(s||'');UD.forEach((u,i)=>x=x.split(u).join(i));HD.forEach((h,i)=>x=x.split(h).join(i));
+ x=x.replace(/[,\s]/g,'');if(!/^\d+$/.test(x))return 0;const n=parseInt(x,10);return Number.isSafeInteger(n)?n:0}
+function cleanInput(el){el.value=el.value.replace(/[^0-9۰-۹०-९,]/g,'')}
+function stamp(){const d=new Date();let h=d.getHours();const ap=h>=12?'PM':'AM';h=h%12||12;
+ const p=n=>String(n).padStart(2,'0');
+ return{iso:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`,disp:`${p(d.getDate())} ${MON[d.getMonth()]} ${d.getFullYear()}`,dur:DAYS_UR[d.getDay()],den:DAYS_EN[d.getDay()],time:`${p(h)}:${p(d.getMinutes())} ${ap}`}}
+const colorOf=(a,i)=>(COLORS.find(c=>c[0]===a.color)||COLORS[i%COLORS.length])[3];
+const total=()=>state.accounts.reduce((s,a)=>s+(Number(a.balance)||0),0);
+const remain=()=>Math.max(0,CAP-total());
+
+function load(){try{for(const k of [KEY,...OLD]){const r=localStorage.getItem(k);if(!r)continue;const p=JSON.parse(r);
+  if(p&&Array.isArray(p.accounts)&&p.accounts.length){
+   state={...defState(),...p,lang:p.lang==='en'?'en':'ur',vibe:p.vibe!==false&&p.vibrationEnabled!==false,
+    live:Number(p.live??p.liveZikrCount)||0,locked:!!(p.locked??p.isLocked),pin:String(p.pin??p.lockPin??''),
+    sel:p.sel||p.selectedZikrAccountId,
+    accounts:p.accounts.map((a,i)=>({id:String(a.id).replace(/[^\w-]/g,''),ur:String(a.ur??a.nameUr??''),en:String(a.en??a.nameEn??''),balance:Math.max(0,Number(a.balance)||0),target:Number(a.target)||0,color:a.color||a.colorId||COLORS[i%7][0]})),
+    timeline:(Array.isArray(p.timeline)?p.timeline:[]).map(x=>({...x,accountId:x.accountId,dir:x.dir||x.direction,tag:x.tag||x.sourceTag||'',ur:x.ur||x.accountNameUr||'',en:x.en||x.accountNameEn||'',amount:Number(x.amount)||0,after:x.after??x.accountBalanceAfter,master:x.master??x.masterBalanceAfter,iso:x.iso||x.isoDate,disp:x.disp||x.displayDate,dur:x.dur||x.dayUr,den:x.den||x.dayEn,time:x.time||x.timeStr}))};
+   if(!state.accounts.some(a=>a.id===state.sel))state.sel=state.accounts[0].id;
+   return}}}catch(e){}}
+function save(){try{if(state.timeline.length>MAXLOG)state.timeline.length=MAXLOG;localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function vib(p){if(!state.vibe)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let AC=null;function beep(f,d){if(!state.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function toast(msg,type){const el=$('toast');el.textContent=msg;el.style.display='block';
+ el.style.background=type==='err'?'#e11d48':type==='warn'?'#fbbf24':'#064e3b';el.style.color=type==='warn'?'#1c1917':'#fff';
+ clearTimeout(tT);tT=setTimeout(()=>el.style.display='none',3200)}
+function guard(){if(!state.locked)return true;vib([60,40,60]);toast(t('سیفٹی لاک آن ہے! پہلے ان لاک کریں۔','Safety Lock is ON! Unlock first.'),'warn');return false}
+
+/* ---------- modal ---------- */
+function M(title,body,name){curModal=name||null;$('modal').innerHTML=`<div class="bx"><div class="mh"><b>${title}</b><button onclick="closeM()">بند / ✕</button></div><div class="mb">${body}</div></div>`;$('modal').style.display='flex'}
+function closeM(){$('modal').style.display='none';curModal=null;histAcc=null}
+
+/* ---------- lock ---------- */
+function lockClick(){
+ if(!state.locked){M('🛡️ '+b('سیفٹی لاک','Safety Lock'),`<p class="sub">${t('لاک میں نام بدلنا، ڈیلیٹ اور واپسی بند رہتی ہے۔ گنتی کھلی رہتی ہے۔','While locked, rename, delete and return are blocked. Counting stays open.')}</p>
+  <input id="pin1" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (اختیاری / optional)" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,4)">
+  <button class="am" onclick="doLock()">🔒 لاک کریں / Lock</button>`,'lock')}
+ else{const hp=state.pin.length===4;M('🛡️ '+b('ان لاک','Unlock'),(hp?`<input id="pin2" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,4)" onkeydown="if(event.key==='Enter')doUnlock()">`:'')+`<button class="p" onclick="doUnlock()">🔓 ان لاک / Unlock</button>`,'lock')}}
+function doLock(){const p=$('pin1').value;if(p&&p.length<4){toast(t('PIN پورے ۴ ہندسے ہو یا خالی چھوڑیں','PIN must be 4 digits or empty'),'warn');return}
+ state.locked=true;state.pin=p;save();closeM();renderAll();toast(t('سیفٹی لاک آن','Safety Lock ON'))}
+function doUnlock(){if(state.pin.length===4&&($('pin2')?.value||'')!==state.pin){vib([80,40,80]);toast(t('غلط PIN','Wrong PIN'),'err');return}
+ state.locked=false;state.pin='';save();closeM();renderAll();toast(t('ان لاک ہو گیا','Unlocked'))}
+function toggleVib(){state.vibe=!state.vibe;save();if(state.vibe)vib([35,30,35]);renderHeader()}
+function setLang(l){state.lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';save();renderAll();if(histAcc)openHist(histAcc,histMode)}
+function tab(x){state.tab=x;save();renderHeader()}
+
+/* ---------- live counter ---------- */
+function adj(d){const n=Math.max(0,state.live+d);if(n>remain()){toast(t('والٹ میں اتنا بیلنس نہیں','Not enough wallet balance'),'err');return}
+ state.live=n;{const k=stamp().iso;if(!state.daily||typeof state.daily!=='object')state.daily={};state.daily[k]=Math.max(0,(Number(state.daily[k])||0)+d)}save();
+ if(d>0){if(n%100===0){vib([70,40,70,40,100]);beep(880,.35);toast(t('ماشاء اللہ! ','MashaAllah! ')+fmt(n))}else if(n%33===0){vib([60,40,80]);beep(660,.2)}else vib(22)}
+ renderCounter()}
+function askReset(){if(state.live===0)return;M('⚠️ '+b('صفر کریں؟','Reset?'),`<p>${t('لائیو گنتی صفر ہو جائے گی۔','The live count will go to zero.')} <b class="num">${fmt(state.live)}</b></p><button class="rd" onclick="state.live=0;save();closeM();renderCounter()">ہاں، صفر / Yes, reset</button>`)}
+function sendLive(){if(state.live<=0){toast(t('پہلے گنتی کریں','Count first'),'warn');return}
+ if(transfer(state.sel,state.live,'ZIKR','SEND')){state.live=0;save();vib([45,35,65]);renderAll()}}
+
+/* ---------- transfer engine ---------- */
+function transfer(id,amt,tag,dir){
+ const i=state.accounts.findIndex(a=>a.id===id);if(i<0)return false;const a=state.accounts[i];
+ if(!amt||amt<=0){toast(t('صحیح نمبر لکھیں (صرف پورے عدد)','Enter a valid whole number'),'warn');return false}
+ if(dir==='RETURN'){if(!guard())return false;if(amt>a.balance){toast(t('کھاتے میں اتنا بیلنس نہیں','Not enough in this account'),'err');return false}a.balance-=amt}
+ else{if(amt>remain()){toast(t('والٹ میں اتنا بیلنس نہیں','Exceeds wallet balance'),'err');return false}a.balance+=amt}
+ const s=stamp(),prev=dir==='SEND'?a.balance-amt:a.balance+amt;
+ state.timeline.unshift({id:'tx_'+Date.now()+Math.random().toString(36).slice(2,6),accountId:a.id,num:i+1,ur:a.ur,en:a.en,dir,tag,amount:amt,after:a.balance,master:remain(),iso:s.iso,disp:s.disp,dur:s.dur,den:s.den,time:s.time});
+ save();renderAll();
+ if(dir==='SEND'&&a.target>0&&prev<a.target&&a.balance>=a.target){vib([80,40,80,40,120]);toast(t(`ماشاء اللہ! ${a.ur} کا ہدف مکمل`,`MashaAllah! Target complete: ${a.en}`))}
+ else toast(dir==='SEND'?t(`+${fmt(amt)} → #${i+1} ${a.ur}`,`+${fmt(amt)} → #${i+1} ${a.en}`):t(`${fmt(amt)} والٹ میں واپس`,`${fmt(amt)} returned to wallet`),dir==='SEND'?'ok':'warn');
+ return true}
+function cardSend(id){const el=$('s_'+id);if(transfer(id,parseNum(el.value),'CARD','SEND'))el.value=''}
+function cardRet(id){if(!guard())return;const el=$('r_'+id);if(transfer(id,parseNum(el.value),'CARD','RETURN'))el.value=''}
+function fillFull(id,inp){if(!guard())return;const a=state.accounts.find(x=>x.id===id);if(!a||a.balance<=0){toast(t('بیلنس صفر ہے','Balance is 0'),'warn');return}$(inp).value=String(a.balance)}
+function addTo(inp,n){const el=$(inp);el.value=String(parseNum(el.value)+n)}
+async function paste(inp){const el=$(inp);try{const x=parseNum(await navigator.clipboard.readText());if(x>0){el.value=String(x);return}toast(t('کلپ بورڈ میں صحیح عدد نہیں','No valid number in clipboard'),'warn')}catch(e){el.focus();toast(t('خانے پر دبا کر پیسٹ کریں','Long-press the box and paste'),'warn')}}
+
+/* ---------- create / target / rename / delete ---------- */
+function openCreate(){if(!guard())return;newColor=COLORS[state.accounts.length%7][0];
+ M('📿 '+b('نیا کھاتہ','New Account'),`<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px">${PRESETS.map((p,i)=>`<button onclick="pickPreset(${i})">${esc(en()?p[1]:p[0])}</button>`).join('')}</div>
+ <input id="nu" dir="rtl" placeholder="اردو نام / Urdu name"><input id="ne" dir="ltr" placeholder="English name">
+ <input id="nt" class="num" inputmode="numeric" placeholder="🎯 Target (0 = none)" oninput="cleanInput(this)">
+ <div class="row" id="sw"></div><button class="p" onclick="saveNew()">✅ بنائیں / Create</button>`,'create');drawSw()}
+function drawSw(){$('sw').innerHTML=COLORS.map(c=>`<button style="border:2px solid ${c[3]};${newColor===c[0]?`background:${c[3]};color:#fff`:''}" onclick="newColor='${c[0]}';drawSw()">${en()?c[2]:c[1]}</button>`).join('')}
+function pickPreset(i){const p=PRESETS[i];$('nu').value=p[0];$('ne').value=p[1];$('nt').value=p[2];newColor=p[3];drawSw()}
+function saveNew(){const u=$('nu').value.trim().slice(0,60),e=$('ne').value.trim().slice(0,60);
+ if(!u&&!e){toast(t('نام لکھیں یا منتخب کریں','Enter or pick a name'),'warn');return}
+ const a={id:'acc_'+Date.now()+Math.random().toString(36).slice(2,5),ur:u||e,en:e||u,balance:0,target:parseNum($('nt').value),color:newColor};
+ state.accounts.push(a);state.sel=a.id;save();closeM();renderAll();toast(t(`نیا کھاتہ #${state.accounts.length} بن گیا`,`Account #${state.accounts.length} created`))}
+function openTarget(id){if(!guard())return;tgtId=id;const a=state.accounts.find(x=>x.id===id);
+ M('🎯 '+b('ہدف','Target'),`<b>${nm(a)}</b><div class="row">${[100,313,1000,125000].map(v=>`<button onclick="$('tg').value=${v}">${fmt(v)}</button>`).join('')}</div>
+ <input id="tg" class="num" inputmode="numeric" value="${a.target||''}" oninput="cleanInput(this)">
+ <div class="row"><button class="rd" onclick="setTarget(0)">ہٹائیں / Clear</button><button class="p" onclick="setTarget(parseNum($('tg').value))">✅ محفوظ / Save</button></div>`,'target')}
+function setTarget(v){const a=state.accounts.find(x=>x.id===tgtId);if(a){a.target=v;save()}closeM();renderAll()}
+function openRename(id){if(!guard())return;renameId=id;const a=state.accounts.find(x=>x.id===id);
+ M('✏️ '+b('نام بدلیں','Rename'),`<input id="rn_u" dir="rtl" value="${esc(a.ur)}"><input id="rn_e" dir="ltr" value="${esc(a.en)}"><button class="p" onclick="doRename()">✅ محفوظ / Save</button>`,'rename')}
+function doRename(){const a=state.accounts.find(x=>x.id===renameId);const u=$('rn_u').value.trim().slice(0,60),e=$('rn_e').value.trim().slice(0,60);
+ if(!u&&!e)return;if(u)a.ur=u;if(e)a.en=e;save();closeM();renderAll()}
+function openDelete(id){if(!guard())return;if(state.accounts.length<=1){toast(t('کم از کم ایک کھاتہ رہنا ضروری ہے','At least one account must remain'),'warn');return}
+ delId=id;const a=state.accounts.find(x=>x.id===id);
+ M('🗑️ '+b('ڈیلیٹ','Delete'),`<b>${nm(a)}</b><div>${dual(a.balance,'16px')}</div><p class="sub">${t('بیلنس خود بخود ۱۰۰ کروڑ والٹ میں واپس چلا جائے گا۔','Any balance returns to the 100 Crore wallet automatically.')}</p><button class="rd" onclick="doDelete()">🗑️ ہاں، ڈیلیٹ / Delete</button>`,'delete')}
+function doDelete(){if(!guard())return;const i=state.accounts.findIndex(a=>a.id===delId);if(i<0)return;const a=state.accounts[i];
+ if(a.balance>0){const amt=a.balance;a.balance=0;const s=stamp();
+  state.timeline.unshift({id:'tx_'+Date.now(),accountId:a.id,num:i+1,ur:a.ur+' (ڈیلیٹ شدہ)',en:a.en+' (Deleted)',dir:'RETURN',tag:'DELETE',amount:amt,after:0,master:remain(),iso:s.iso,disp:s.disp,dur:s.dur,den:s.den,time:s.time})}
+ state.accounts.splice(i,1);if(state.sel===a.id)state.sel=state.accounts[0].id;save();closeM();renderAll()}
+
+/* ---------- history ---------- */
+function openHist(id,mode){histAcc=id;histMode=mode||'send';const i=state.accounts.findIndex(a=>a.id===id);if(i<0)return;const a=state.accounts[i];
+ const es=state.timeline.filter(x=>x.accountId===id);let inn=0,out=0;es.forEach(x=>x.dir==='RETURN'?out+=x.amount:inn+=x.amount);
+ const send=histMode==='send';
+ M('📜 #'+(i+1)+' '+nm(a),`<div class="grid" style="grid-template-columns:repeat(3,1fr);gap:6px"><div class="box" style="margin:0">${t('کل آئے','In')}<br>${dual(inn,'13px')}</div><div class="box" style="margin:0">${t('کل واپس','Out')}<br>${dual(out,'13px')}</div><div class="box dk" style="margin:0">${t('بیلنس','Balance')}<br>${dual(a.balance,'13px')}</div></div>
+ <div class="row"><button class="${send?'p':''}" style="flex:1" onclick="openHist('${id}','send')">➕ جمع / Send</button><button class="${send?'':'am'}" style="flex:1" onclick="openHist('${id}','return')">↩ واپس / Return</button></div>
+ ${send?`<div class="row">${[1,10,100,1000].map(v=>`<button onclick="addTo('hs',${v})">+${fmt(v)}</button>`).join('')}</div>
+ <input id="hs" class="num" inputmode="numeric" oninput="cleanInput(this)"><div class="row"><button onclick="paste('hs')">پیسٹ / Paste</button><button class="p" style="flex:1" onclick="histGo('${id}','SEND')">➕ جمع کریں / Send</button></div>`
+ :`${state.locked?`<p class="sub" style="color:#e11d48">🔒 ${t('واپسی کے لیے پہلے ان لاک کریں','Unlock first to return')}</p>`:''}<input id="hr" class="num" inputmode="numeric" oninput="cleanInput(this)"><div class="row"><button onclick="paste('hr')">پیسٹ / Paste</button><button onclick="fillFull('${id}','hr')">پوری / Full</button><button class="am" style="flex:1" onclick="histGo('${id}','RETURN')">↩ واپس بھیجیں / Return</button></div>`}
+ <b>${t('لین دین کی فہرست','Transactions')} (${es.length})</b>
+ ${es.length?es.map(x=>txRow(x,false)).join(''):`<div class="sub">${t('ابھی کوئی لین دین نہیں۔','No transactions yet.')}</div>`}`,'hist')}
+function histGo(id,dir){const el=$(dir==='SEND'?'hs':'hr');if(transfer(id,parseNum(el.value),'HISTORY',dir))openHist(id,histMode)}
+function txRow(x,showName){const r=x.dir==='RETURN';
+ const lab=r?t('↩ والٹ میں واپس','↩ Returned to wallet'):x.tag==='ZIKR'?t('📿 ذکر کاؤنٹر سے','📿 From Zikr counter'):t('➕ والٹ سے جمع','➕ Sent from wallet');
+ return `<div class="tx"><div><b style="color:${r?'#d97706':'#059669'}">${lab}</b>${showName?` — ${esc(en()?x.en:x.ur)}`:''}<div class="sub">📅 <span class="num">${esc(x.disp)}</span> (${esc(en()?x.den:x.dur)}) ⏰ <span class="num">${esc(x.time)}</span></div></div>
+ <div style="text-align:end"><div style="color:${r?'#d97706':'#059669'};font-weight:900">${r?'−':'+'} ${dual(x.amount,'15px')}</div><div class="sub">${t('بقیہ والٹ','Wallet left')}: <span class="num">${fmt(x.master)}</span></div></div></div>`}
+
+/* ---------- WhatsApp, backup ---------- */
+function report(){const s=stamp();const L=['📿 *ذکر کاؤنٹنگ ایپلیکیشن | Zikr Counting Application*',`📅 ${s.disp} (${s.dur} / ${s.den}) • ⏰ ${s.time}`,'━━━━━━━━━━━━━━━━━━━━',
+ `🌟 *کل ذکر:* ${ud(total())} (${fmt(total())})`,`🏦 *بقیہ والٹ:* ${ud(remain())} (${fmt(remain())})`,'━━━━━━━━━━━━━━━━━━━━'];
+ state.accounts.forEach((a,i)=>{let l=`#${i+1}. *${a.ur}* (${a.en}): *${ud(a.balance)}* (${fmt(a.balance)})`;if(a.target>0)l+=` [🎯 ${fmt(a.target)} • ${Math.min(100,Math.round(a.balance/a.target*100))}%]`;L.push(l)});
+ L.push('━━━━━━━━━━━━━━━━━━━━','🤲 اللہ تعالیٰ تمام اذکار قبول فرمائے۔ آمین');return L.join('\n')}
+function openWA(){M('📲 '+b('واٹس ایپ رپورٹ','WhatsApp Report'),`<textarea id="wa" rows="10" readonly style="width:100%;padding:10px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font:inherit"></textarea>
+ <div class="row"><button class="dk" style="flex:1" onclick="copyWA()">📋 کاپی / Copy</button><button class="p" style="flex:1" onclick="window.open('https://wa.me/?text='+encodeURIComponent($('wa').value),'_blank','noopener')">📲 واٹس ایپ / WhatsApp</button></div>`,'wa');$('wa').value=report()}
+async function copyWA(){const ta=$('wa');try{await navigator.clipboard.writeText(ta.value);toast(t('کاپی ہو گیا','Copied'))}catch(e){ta.select();try{document.execCommand('copy');toast(t('کاپی ہو گیا','Copied'))}catch(_){toast('Copy failed','err')}}}
+function backup(){try{const {pin,locked,...rest}=state;const blob=new Blob([JSON.stringify({app:'Zikr Counting Application',exportedAt:new Date().toISOString(),state:rest},null,2)],{type:'application/json'});
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Zikr_Backup_'+stamp().iso+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);toast(t('بیک اپ محفوظ ہو گیا','Backup downloaded'))}catch(e){toast('Backup failed','err')}}
+function restoreClick(){if(!guard())return;$('rf').value='';$('rf').click()}
+function restoreFile(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{const p=JSON.parse(e.target.result);const c=p.state||p;
+ if(!Array.isArray(c.accounts)||!c.accounts.length)throw 0;
+ localStorage.setItem(KEY,JSON.stringify({...c,locked:state.locked,pin:state.pin}));const sv={locked:state.locked,pin:state.pin};load();state.locked=sv.locked;state.pin=sv.pin;
+ if(total()>CAP){state=defState();throw 0}
+ save();renderAll();toast(t('بیک اپ واپس لوڈ ہو گیا','Backup restored'))}catch(x){toast(t('غلط بیک اپ فائل','Invalid backup file'),'err')}};r.readAsText(f)}
+
+/* ---------- rendering ---------- */
+function renderHeader(){
+ $('ttl').textContent=t('ذکر کاؤنٹنگ ایپلیکیشن','Zikr Counting Application');
+ $('wl').textContent=t('۱۰۰ کروڑ والٹ کا بقیہ بیلنس','Remaining 100 Crore wallet');$('dl').textContent=t('کھاتوں میں جمع','Total in accounts');
+ $('wallet').innerHTML=dual(remain(),'26px');$('dist').innerHTML=dual(total(),'15px');
+ $('lockBtn').textContent=state.locked?'🔒 لاک آن / Locked':'🔓 ان لاک / Unlocked';$('lockBtn').className=state.locked?'am':'';
+ $('vibBtn').textContent=state.vibe?'📳 آن / ON':'📴 بند / OFF';$('sndBtn').textContent=state.sound?'🔔 آواز / Sound':'🔕 خاموش / Mute';
+ $('lu').className=en()?'':'am';$('le').className=en()?'am':'';
+ $('t_a').className='tab'+(state.tab==='accounts'?' on':'');$('t_t').className='tab'+(state.tab==='timeline'?' on':'');
+ $('v_a').style.display=state.tab==='accounts'?'':'none';$('v_t').style.display=state.tab==='timeline'?'':'none'}
+function renderCounter(){
+ $('ch').textContent=t('لائیو ذکر اور تسبیح کاؤنٹر','Live Zikr & Tasbih Counter');
+ $('live').innerHTML=dual(state.live,'34px');
+ const c=state.live;$('cyc').textContent=`${c?(c%33||33):0}/33 • ${c?(c%100||100):0}/100`;
+ $('after').textContent=t('بھیجنے کے بعد بقیہ والٹ: ','Wallet after sending: ')+fmt(Math.max(0,remain()-c));renderStats();
+ $('sel').innerHTML=state.accounts.map((a,i)=>`<option value="${a.id}" ${a.id===state.sel?'selected':''}>#${i+1} — ${nm(a)} [${fmt(a.balance)}]</option>`).join('');
+ $('pills').innerHTML=state.accounts.map((a,i)=>`<button class="pill ${a.id===state.sel?'on':''}" style="--c:${colorOf(a,i)}" onclick="state.sel='${a.id}';save();renderCounter()">#${i+1} ${nm(a)}</button>`).join('')}
+function renderGrid(){
+ $('ah').textContent=t(`تمام رنگین کھاتے (${ud(state.accounts.length)})`,`All accounts (${state.accounts.length})`);
+ const L=state.locked?' style="opacity:.55"':'';
+ $('grid').innerHTML=state.accounts.map((a,i)=>{const tg=a.target||0,pct=tg>0?Math.min(100,Math.round(a.balance/tg*100)):0,n=state.timeline.filter(x=>x.accountId===a.id).length;
+ return `<article class="ac" style="--c:${colorOf(a,i)}"><div class="ach">#${i+1} • ${nm(a)} • ${nm2(a)}</div><div class="acb">
+ <div class="row"><button class="dk" onclick="openHist('${a.id}')">📜 ہسٹری / History (${n})</button><button${L} onclick="openTarget('${a.id}')">🎯 ہدف / Target</button><button${L} onclick="openRename('${a.id}')">✏️ نام / Rename</button><button class="rd"${L} onclick="openDelete('${a.id}')">🗑️ ڈیلیٹ / Delete</button><button onclick="moveAcc('${a.id}',-1)">⬆</button><button onclick="moveAcc('${a.id}',1)">⬇</button></div>
+ <div class="row sb"><span class="sub">${t('موجودہ بیلنس','Balance')}</span><b>${dual(a.balance,'20px')}</b></div>
+ ${tg>0?`<div class="sub row sb"><span>🎯 <span class="num">${fmt(tg)}</span></span><span>${pct>=100?'✅ 100%':`${pct}% • ${t('باقی','Left')}: <span class="num">${fmt(tg-a.balance)}</span>`}</span></div><div class="bar"><i style="width:${pct}%"></i></div>`:''}
+ <div class="row">${[10,100,1000].map(v=>`<button onclick="addTo('s_${a.id}',${v})">+${fmt(v)}</button>`).join('')}</div>
+ <div class="row" style="flex-wrap:nowrap"><input id="s_${a.id}" class="num" inputmode="numeric" placeholder="${t('گنتی لکھیں','Enter count')}" oninput="cleanInput(this)" onkeydown="if(event.key==='Enter')cardSend('${a.id}')"><button onclick="paste('s_${a.id}')">📋</button><button class="p" onclick="cardSend('${a.id}')">➕ جمع / Send</button></div>
+ <div class="row" style="flex-wrap:nowrap${state.locked?';opacity:.55':''}"><input id="r_${a.id}" class="num" inputmode="numeric" placeholder="${state.locked?'🔒 ':''}${t('واپسی کی رقم','Return amount')}" oninput="cleanInput(this)" onkeydown="if(event.key==='Enter')cardRet('${a.id}')"><button onclick="fillFull('${a.id}','r_${a.id}')">پوری/Full</button><button class="am" onclick="cardRet('${a.id}')">↩ واپس / Return</button></div>
+ </div></article>`}).join('')}
+function renderTimeline(){
+ $('th').textContent='📜 '+t('مکمل ٹائم لائن اور تاریخ','Full Timeline & Dates');
+ const cur=$('fa').value||'ALL';
+ $('fa').innerHTML=`<option value="ALL">${t('تمام کھاتے','All accounts')}</option>`+state.accounts.map((a,i)=>`<option value="${a.id}" ${a.id===cur?'selected':''}>#${i+1} — ${nm(a)}</option>`).join('');
+ const fa=$('fa').value,fd=$('fd').value;
+ const rows=state.timeline.filter(x=>(fa==='ALL'||x.accountId===fa)&&(!fd||x.iso===fd));
+ $('tc').textContent=t(`${ud(rows.length)} ریکارڈز`,`${rows.length} records`);
+ $('tl').innerHTML=rows.length?rows.slice(0,300).map(x=>txRow(x,true)).join('')+(rows.length>300?`<div class="sub">${t('پہلے ۳۰۰ ریکارڈ دکھائے گئے ہیں۔ تاریخ یا کھاتے سے فلٹر کریں۔','Showing the latest 300. Filter by date or account.')}</div>`:''):`<div class="box sub">${t('ابھی کوئی ریکارڈ نہیں۔','No records yet.')}</div>`}
+function renderAll(){renderHeader();renderCounter();renderGrid();renderTimeline()}
+function isoOf(x){return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`}
+function moveAcc(id,dir){const i=state.accounts.findIndex(a=>a.id===id),j=i+dir;if(i<0||j<0||j>=state.accounts.length)return;[state.accounts[i],state.accounts[j]]=[state.accounts[j],state.accounts[i]];save();renderAll()}
+function openBig(){M('⛶ '+b('بڑی اسکرین','Big Tap'),`<div id="bigN" class="num" style="text-align:center;font-size:56px;font-weight:900">${fmt(state.live)}</div><button class="p" style="height:50vh;font-size:34px" onclick="adj(1);$('bigN').textContent=fmt(state.live)">+1</button>`,'big')}
+function openGoal(){M('🎯 '+b('روزانہ ہدف','Daily goal'),`<input id="gl" class="num" inputmode="numeric" value="${state.goal||''}" oninput="cleanInput(this)"><button class="p" onclick="state.goal=parseNum($('gl').value);save();closeM();renderStats()">✅ محفوظ / Save</button>`,'goal')}
+function renderStats(){const d=state.daily||{},v=k=>Number(d[k])||0,today=isoOf(new Date()),tc=v(today),g=state.goal||0;
+ let st=0;const dt=new Date();if(!v(today))dt.setDate(dt.getDate()-1);
+ while(v(isoOf(dt))>0&&st<5000){st++;dt.setDate(dt.getDate()-1)}
+ const days=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);days.push([isoOf(x),x.getDay()])}
+ const mx=Math.max(1,...days.map(a=>v(a[0])));
+ $('stats').innerHTML=`<div class="row sb"><b>📅 ${t('آج کا ذکر','Today')}</b><button onclick="openGoal()">🎯 ${t('روزانہ ہدف','Daily goal')}</button></div>
+<div class="row sb"><div>${dual(tc,'22px')}</div><div class="sub">🔥 ${t('لگاتار دن','Streak')}: <b>${en()?st:ud(st)}</b></div></div>
+${g>0?`<div class="bar" style="--c:#059669;margin:8px 0"><i style="width:${Math.min(100,Math.round(tc/g*100))}%"></i></div><div class="sub">${t('ہدف','Goal')}: <span class="num">${fmt(g)}</span> • ${tc>=g?'✅':`${t('باقی','Left')}: <span class="num">${fmt(g-tc)}</span>`}</div>`:''}
+<div class="row" style="align-items:flex-end;gap:6px;flex-wrap:nowrap;margin-top:10px">${days.map(a=>`<div style="flex:1;text-align:center"><div class="sub num">${v(a[0])||''}</div><div style="height:${Math.round(v(a[0])/mx*50)}px;min-height:3px;background:#059669;border-radius:6px"></div><div class="sub">${(en()?DAYS_EN[a[1]]:DAYS_UR[a[1]]).slice(0,3)}</div></div>`).join('')}</div>`}
+
+load();
+document.documentElement.lang=state.lang;document.documentElement.dir=en()?'ltr':'rtl';
+renderAll();
+</script>
+</body>
+</html>
